@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document AI</title>
+</head>
+
+<body>
+
+    <h1>Upload Document</h1>
+
+    <!-- ✅ Upload PDF -->
+    <form action="/upload" method="post" enctype="multipart/form-data">
+        <input type="file" name="file" accept=".pdf" id= "fileInput" required>
+        <span id ="fileName">No File Chosen</span>
+        <button type="submit">Upload</button>
+    </form>
+
+    <hr>
+
+    <h2>Ask Question</h2>
+
+    <!-- ✅ Question Input -->
+    <input type="text" id="question" placeholder="Ask something about the document">
+    <button type="button" onclick="askQuestion()">ASK</button>
+
+    <h3 id="answer"></h3>
+
+    <script>
+const fileInput = document.getElementById("fileInput");
+const fileName = document.getElementById("fileName");
+
+fileInput.addEventListener("change", function () {
+    if (fileInput.files.length > 0) {
+        fileName.innerText = fileInput.files[0].name;
+    } else {
+        fileName.innerText = "No file chosen";
+    }
+});
+        async function askQuestion() {
+
+            const question = document.getElementById("question").value;
+
+            if (!question) {
+                alert("Please enter a question");
+                return;
+            }
+
+            document.getElementById("answer").innerText = "Thinking...";
+
+            try {
+                const response = await fetch("/ask", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ question: question })
+                });
+
+                const data = await response.json();
+
+                document.getElementById("answer").innerText = data.answer;
+
+            } catch (error) {
+                document.getElementById("answer").innerText = "Error getting answer";
+            }
+        }
+    </script>
+
+</body>
+</html>
